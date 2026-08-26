@@ -1,0 +1,9 @@
+<view class="tag-selector">
+  <view
+    class="tag {{selected === item ? 'selected' : ''}}"
+    wx:for="{{items}}"
+    wx:key="*this"
+    bindtap="onTap"
+    data-value="{{item}}"
+  >{{item}}</view>
+</view>

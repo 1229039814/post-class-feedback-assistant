@@ -1,0 +1,96 @@
+.result-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.result-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 32rpx 24rpx;
+  min-height: 200rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04);
+  border-left: 8rpx solid #2D7D7B;
+}
+
+.loading-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 0;
+}
+
+.spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border: 4rpx solid #E0E0E0;
+  border-top-color: #2D7D7B;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: #999;
+}
+
+.error-wrap {
+  padding: 24rpx 0;
+}
+
+.error-text {
+  font-size: 26rpx;
+  color: #e74c3c;
+}
+
+.result-text {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.8;
+}
+
+.empty-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 0;
+}
+
+.empty-text {
+  font-size: 26rpx;
+  color: #bbb;
+  text-align: center;
+}
+
+.action-bar {
+  display: flex;
+  gap: 16rpx;
+}
+
+.btn-action {
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  font-size: 28rpx;
+  border-radius: 36rpx;
+  padding: 0;
+  margin: 0;
+}
+
+.btn-rephrase {
+  background: #fff !important;
+  color: #2D7D7B !important;
+  border: 2rpx solid #2D7D7B !important;
+}
+
+.btn-copy {
+  background: #2D7D7B !important;
+  color: #fff !important;
+  border: none !important;
+}

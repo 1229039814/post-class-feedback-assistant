@@ -1,0 +1,428 @@
+<!-- pages/settings/settings.wxml -->
+<!-- 月光手账 - Dreamy Settings Page -->
+<view class="settings-page">
+
+  <!-- Dream orbs background decoration -->
+  <view class="dream-orbs" aria-hidden="true">
+    <view class="orb orb-mint"></view>
+    <view class="orb orb-sky"></view>
+    <view class="orb orb-peach"></view>
+  </view>
+
+  <!-- Section: Dreamy title area -->
+  <view class="info-section title-section">
+    <view class="floating-card title-card">
+      <view class="dawn-line"></view>
+      <view class="title-row">
+        <view class="stamp-icon">
+          <view class="gear-inner"></view>
+        </view>
+        <view class="title-text-wrap">
+          <text class="page-title">设置</text>
+          <text class="page-subtitle">让反馈更贴合你的课堂</text>
+        </view>
+        <view class="badge-capsule">反馈偏好中心</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Section: 教师身份 -->
+  <view class="info-section section-identity">
+    <view class="floating-card">
+      <view class="section-header">
+        <view class="section-dot"></view>
+        <text class="section-title">教师身份</text>
+        <view class="section-tag">课堂身份</view>
+      </view>
+
+      <!-- 教师姓名 -->
+      <view class="field-group field-1">
+        <text class="field-label">教师姓名</text>
+        <input
+          class="dream-input"
+          placeholder="请输入姓名"
+          value="{{teacherName}}"
+          bindinput="onInputTeacherName"
+        />
+      </view>
+
+      <!-- 所教学段 -->
+      <view class="field-group field-2">
+        <text class="field-label">所教学段</text>
+        <view class="pill-group">
+          <view
+            wx:for="{{stages}}"
+            wx:key="*this"
+            class="pill {{selectedStage === item ? 'pill-selected' : ''}}"
+            bindtap="onPickStage"
+            data-value="{{item}}"
+          >
+            <text>{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 默认年级 -->
+      <view class="field-group field-3">
+        <text class="field-label">默认年级</text>
+        <view class="pill-group">
+          <view
+            wx:for="{{grades}}"
+            wx:key="*this"
+            class="pill {{selectedGrade === item ? 'pill-selected' : ''}}"
+            bindtap="onPickGrade"
+            data-value="{{item}}"
+          >
+            <text>{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 默认学科 -->
+      <view class="field-group field-4">
+        <text class="field-label">默认学科</text>
+        <view class="pill-group">
+          <view
+            wx:for="{{subjects}}"
+            wx:key="*this"
+            class="pill {{selectedSubject === item ? 'pill-selected' : ''}}"
+            bindtap="onPickSubject"
+            data-value="{{item}}"
+          >
+            <text>{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 学校或机构 -->
+      <view class="field-group field-5">
+        <text class="field-label">学校或机构 <text class="optional-tag">选填</text></text>
+        <input
+          class="dream-input"
+          placeholder="请输入学校或机构名称"
+          value="{{school}}"
+          bindinput="onInputSchool"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- Section: 反馈生成偏好 -->
+  <view class="info-section section-preference">
+    <view class="floating-card">
+      <view class="section-header">
+        <view class="section-dot"></view>
+        <text class="section-title">反馈生成偏好</text>
+      </view>
+
+      <!-- 默认反馈语气 -->
+      <view class="field-group">
+        <text class="field-label">默认反馈语气</text>
+        <view class="tone-grid">
+          <view
+            wx:for="{{tones}}"
+            wx:key="name"
+            class="tone-card {{selectedTone === item.name ? 'tone-card-selected' : ''}}"
+            bindtap="onPickTone"
+            data-value="{{item.name}}"
+          >
+            <text class="tone-icon">{{item.icon}}</text>
+            <text class="tone-name">{{item.name}}</text>
+            <text class="tone-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 默认反馈长度 -->
+      <view class="field-group">
+        <text class="field-label">默认反馈长度</text>
+        <view class="capsule-segment">
+          <view
+            wx:for="{{lengths}}"
+            wx:key="*this"
+            class="capsule-item {{selectedLength === item ? 'capsule-item-active' : ''}}"
+            bindtap="onPickLength"
+            data-value="{{item}}"
+          >
+            <text>{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- Auto toggles -->
+      <view class="field-group toggle-group">
+        <view class="toggle-item">
+          <view class="toggle-text">
+            <text class="toggle-label">自动加入学习建议</text>
+            <text class="toggle-desc">在反馈末尾附加针对性的学习方法建议</text>
+          </view>
+          <view
+            class="capsule-switch {{autoSuggestion ? 'capsule-switch-on' : ''}}"
+            bindtap="onToggleSuggestion"
+          >
+            <view class="capsule-switch-knob"></view>
+          </view>
+        </view>
+
+        <view class="toggle-item">
+          <view class="toggle-text">
+            <text class="toggle-label">自动加入家长沟通建议</text>
+            <text class="toggle-desc">生成适合向家长反馈的沟通话术</text>
+          </view>
+          <view
+            class="capsule-switch {{autoParent ? 'capsule-switch-on' : ''}}"
+            bindtap="onToggleParent"
+          >
+            <view class="capsule-switch-knob"></view>
+          </view>
+        </view>
+
+        <view class="toggle-item">
+          <view class="toggle-text">
+            <text class="toggle-label">自动加入下节课重点</text>
+            <text class="toggle-desc">根据本次反馈推荐下节课关注要点</text>
+          </view>
+          <view
+            class="capsule-switch {{autoNext ? 'capsule-switch-on' : ''}}"
+            bindtap="onToggleNext"
+          >
+            <view class="capsule-switch-knob"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 默认称呼 -->
+      <view class="field-group">
+        <text class="field-label">默认称呼</text>
+        <view class="pill-group">
+          <view
+            wx:for="{{salutations}}"
+            wx:key="*this"
+            class="pill {{selectedSalutation === item ? 'pill-selected' : ''}}"
+            bindtap="onPickCall"
+            data-value="{{item}}"
+          >
+            <text>{{item}}</text>
+          </view>
+        </view>
+        <input
+          wx:if="{{selectedSalutation === '自定义'}}"
+          class="dream-input custom-salutation-input"
+          placeholder="请输入自定义称呼"
+          value="{{customSalutation}}"
+          bindinput="onInputCustomCall"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- Section: 模板管理 -->
+  <view class="info-section section-templates">
+    <view class="floating-card">
+      <view class="section-header">
+        <view class="section-dot"></view>
+        <text class="section-title">模板管理</text>
+      </view>
+
+      <view class="template-list">
+        <view
+          wx:for="{{templates}}"
+          wx:key="id"
+          class="template-card"
+        >
+          <view class="template-card-top">
+            <view class="template-tag">{{item.type}}</view>
+            <view wx:if="{{item.isBuiltIn}}" class="template-builtin-tag">内置</view>
+            <view wx:if="{{item.defaultFor.length > 0}}" class="template-default-tag">默认</view>
+          </view>
+          <text class="template-name">{{item.name}}</text>
+          <text class="template-preview">{{item.content}}</text>
+          <view class="template-card-actions">
+            <view class="template-edit-btn" bindtap="onEditTemplate" data-id="{{item.id}}">
+              <text>编辑</text>
+            </view>
+            <view class="template-delete-btn" bindtap="onDeleteTemplate" data-id="{{item.id}}">
+              <text>删除</text>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{templates.length === 0}}" class="template-empty">
+          <text class="template-empty-text">暂无模板，先创建一个常用反馈模板</text>
+        </view>
+      </view>
+
+      <view class="template-actions-bottom">
+        <view class="ghost-btn add-template-btn" bindtap="onAddTemplate">
+          <text>+ 新建模板</text>
+        </view>
+        <view wx:if="{{templateCount > 5}}" class="ghost-btn view-all-btn" bindtap="onViewAllTemplates">
+          <text>查看全部 {{templateCount}} 个模板</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Section: 班级与学生 -->
+  <view class="info-section section-classroom">
+    <view class="floating-card">
+      <view class="section-header">
+        <view class="section-dot"></view>
+        <text class="section-title">班级与学生</text>
+      </view>
+
+      <view class="entry-list">
+        <view
+          wx:for="{{classEntries}}"
+          wx:key="title"
+          class="entry-row"
+          bindtap="onEnterFeature"
+          data-title="{{item.title}}"
+        >
+          <view class="entry-icon-area">
+            <text class="entry-icon">{{item.icon}}</text>
+          </view>
+          <view class="entry-content">
+            <text class="entry-title">{{item.title}}</text>
+            <text class="entry-desc">{{item.desc}}</text>
+          </view>
+          <view class="entry-arrow">
+            <text>›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Section: 数据与隐私 -->
+  <view class="info-section section-privacy">
+    <view class="floating-card privacy-card">
+      <view class="section-header">
+        <view class="section-dot"></view>
+        <text class="section-title">数据与隐私</text>
+      </view>
+
+      <!-- Privacy toggles -->
+      <view class="toggle-group">
+        <view class="toggle-item">
+          <view class="toggle-text">
+            <text class="toggle-label">自动保存生成记录</text>
+          </view>
+          <view
+            class="capsule-switch {{autoSave ? 'capsule-switch-on' : ''}}"
+            bindtap="onToggleAutoSave"
+          >
+            <view class="capsule-switch-knob"></view>
+          </view>
+        </view>
+
+        <view class="toggle-item">
+          <view class="toggle-text">
+            <text class="toggle-label">允许复制反馈</text>
+          </view>
+          <view
+            class="capsule-switch {{allowCopy ? 'capsule-switch-on' : ''}}"
+            bindtap="onToggleCopy"
+          >
+            <view class="capsule-switch-knob"></view>
+          </view>
+        </view>
+
+        <view class="toggle-item">
+          <view class="toggle-text">
+            <text class="toggle-label">显示生成时间</text>
+          </view>
+          <view
+            class="capsule-switch {{showTime ? 'capsule-switch-on' : ''}}"
+            bindtap="onToggleShowTime"
+          >
+            <view class="capsule-switch-knob"></view>
+          </view>
+        </view>
+
+        <view class="toggle-item">
+          <view class="toggle-text">
+            <text class="toggle-label">隐藏学生敏感信息</text>
+          </view>
+          <view
+            class="capsule-switch {{hideSensitive ? 'capsule-switch-on' : ''}}"
+            bindtap="onToggleHideSensitive"
+          >
+            <view class="capsule-switch-knob"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- Retention picker -->
+      <view class="field-group">
+        <text class="field-label">生成记录保留时间</text>
+        <view class="pill-group">
+          <view
+            wx:for="{{retentions}}"
+            wx:key="*this"
+            class="pill {{selectedRetention === item ? 'pill-selected' : ''}}"
+            bindtap="onPickRetention"
+            data-value="{{item}}"
+          >
+            <text>{{item}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- Export button -->
+      <view class="ghost-btn export-btn" bindtap="onExportData">
+        <text>导出反馈记录</text>
+      </view>
+
+      <!-- Danger zone -->
+      <view class="danger-zone">
+        <view class="danger-zone-fold"></view>
+        <view class="danger-zone-content">
+          <text class="danger-zone-label">危险操作</text>
+          <view class="danger-btn" bindtap="onClearData">
+            <text>清空本地记录</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Section: 帮助与关于 -->
+  <view class="info-section section-about">
+    <view class="floating-card">
+      <view class="section-header">
+        <view class="section-dot"></view>
+        <text class="section-title">帮助与关于</text>
+      </view>
+
+      <view class="about-list">
+        <view
+          wx:for="{{aboutItems}}"
+          wx:key="title"
+          class="about-row"
+          bindtap="onEnterHelp"
+          data-title="{{item.title}}"
+        >
+          <text class="about-title">{{item.title}}</text>
+          <text wx:if="{{item.hasVersion}}" class="about-version">{{version}}</text>
+          <view wx:if="{{!item.hasVersion}}" class="entry-arrow">
+            <text>›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Bottom spacing for fixed bar -->
+  <view class="bottom-spacer"></view>
+
+  <!-- Bottom bar -->
+  <view class="bottom-bar">
+    <view class="save-btn" bindtap="saveSettings">
+      <text>保存设置</text>
+    </view>
+    <view class="restore-btn" bindtap="resetSettings">
+      <text>恢复默认</text>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,29 @@
+<view class="result-panel">
+  <view class="result-card">
+    <!-- Loading state -->
+    <view class="loading-wrap" wx:if="{{loading}}">
+      <view class="spinner"></view>
+      <text class="loading-text">正在生成反馈...</text>
+    </view>
+
+    <!-- Error state -->
+    <view class="error-wrap" wx:elif="{{error}}">
+      <text class="error-text">{{error}}</text>
+    </view>
+
+    <!-- Result -->
+    <view class="result-wrap" wx:elif="{{content}}">
+      <text class="result-text">{{content}}</text>
+    </view>
+
+    <!-- Empty state -->
+    <view class="empty-wrap" wx:else>
+      <text class="empty-text">填写课堂信息并选择课堂表现后，点击下方按钮生成反馈</text>
+    </view>
+  </view>
+
+  <view class="action-bar" wx:if="{{content && !loading}}">
+    <button class="btn-action btn-rephrase" bindtap="onRephrase">换一种说法</button>
+    <button class="btn-action btn-copy" bindtap="onCopy">复制</button>
+  </view>
+</view>

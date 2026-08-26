@@ -1,0 +1,21 @@
+.tag-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.tag {
+  padding: 12rpx 32rpx;
+  border-radius: 30rpx;
+  font-size: 26rpx;
+  border: 2rpx solid #E0E0E0;
+  background: #fff;
+  color: #333;
+  transition: all 0.2s;
+}
+
+.tag.selected {
+  background: #2D7D7B;
+  border-color: #2D7D7B;
+  color: #fff;
+}

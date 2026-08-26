@@ -1,0 +1,13 @@
+# 依赖目录
+node_modules/
+
+# 微信开发者工具私有配置（含本机调试信息，不入库）
+project.private.config.json
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+*.log
+__pycache__/
+.idea/
+.vscode/

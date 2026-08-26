@@ -1,0 +1,454 @@
+<!-- pages/templates/templates.wxml -->
+<view class="page-container">
+  <!-- 梦幻背景装饰 -->
+  <view class="bg-orb bg-orb-1"></view>
+  <view class="bg-orb bg-orb-2"></view>
+  <view class="bg-orb bg-orb-3"></view>
+
+  <!-- 顶部标题卡片 -->
+  <view class="header-card">
+    <view class="header-icon">📋</view>
+    <view class="header-text">
+      <text class="header-title">模板管理</text>
+      <text class="header-subtitle">把常用反馈格式保存下来，下次生成时直接套用</text>
+    </view>
+  </view>
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-inner">
+      <text class="search-icon">🔍</text>
+      <input class="search-input" placeholder="搜索模板名称或内容…" value="{{searchKeyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <view class="search-clear" wx:if="{{searchKeyword}}" bindtap="onClearSearch">✕</view>
+    </view>
+  </view>
+
+  <!-- 筛选区域（可折叠） -->
+  <view class="filter-section">
+    <view class="filter-toggle" bindtap="onToggleFilter">
+      <text class="filter-toggle-label">筛选条件</text>
+      <text class="filter-toggle-arrow {{filterExpanded ? 'expanded' : ''}}">▸</text>
+    </view>
+
+    <view class="filter-body {{filterExpanded ? 'expanded' : ''}}">
+      <!-- 类型筛选 -->
+      <view class="filter-group">
+        <text class="filter-group-label">类型</text>
+        <scroll-view class="chip-scroll" scroll-x enable-flex>
+          <view class="chip {{currentType === item ? 'chip-active' : ''}}" wx:for="{{templateTypes}}" wx:key="*this" bindtap="onFilterType" data-type="{{item}}">
+            <text>{{item}}</text>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 场景筛选 -->
+      <view class="filter-group">
+        <text class="filter-group-label">场景</text>
+        <scroll-view class="chip-scroll" scroll-x enable-flex>
+          <view class="chip {{currentScene === item ? 'chip-active' : ''}}" wx:for="{{sceneOptions}}" wx:key="*this" bindtap="onFilterScene" data-scene="{{item}}">
+            <text>{{item}}</text>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 语气筛选 -->
+      <view class="filter-group">
+        <text class="filter-group-label">语气</text>
+        <scroll-view class="chip-scroll" scroll-x enable-flex>
+          <view class="chip {{currentTone === item ? 'chip-active' : ''}}" wx:for="{{toneOptions}}" wx:key="*this" bindtap="onFilterTone" data-tone="{{item}}">
+            <text>{{item}}</text>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 受众筛选 -->
+      <view class="filter-group">
+        <text class="filter-group-label">受众</text>
+        <scroll-view class="chip-scroll" scroll-x enable-flex>
+          <view class="chip {{currentAudience === item ? 'chip-active' : ''}}" wx:for="{{audienceOptions}}" wx:key="*this" bindtap="onFilterAudience" data-audience="{{item}}">
+            <text>{{item}}</text>
+          </view>
+        </scroll-view>
+      </view>
+
+      <!-- 开关筛选 -->
+      <view class="filter-toggles">
+        <view class="toggle-row" bindtap="onToggleMine">
+          <view class="toggle-switch {{onlyMine ? 'on' : ''}}">
+            <view class="toggle-knob"></view>
+          </view>
+          <text class="toggle-label">只看我的模板</text>
+        </view>
+        <view class="toggle-row" bindtap="onToggleDefaultOnly">
+          <view class="toggle-switch {{onlyDefault ? 'on' : ''}}">
+            <view class="toggle-knob"></view>
+          </view>
+          <text class="toggle-label">只看默认</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading-state" wx:if="{{loading}}">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中…</text>
+  </view>
+
+  <!-- 模板列表 -->
+  <block wx:if="{{!loading && filteredTemplates.length > 0}}">
+    <view class="template-list">
+      <view
+        class="template-card"
+        wx:for="{{filteredTemplates}}"
+        wx:key="id"
+        style="animation-delay: {{index * 0.06}}s"
+      >
+        <!-- 卡片头部 -->
+        <view class="card-header">
+          <view class="card-title-row">
+            <text class="card-name">{{item.name}}</text>
+            <view class="type-tag">{{item.type}}</view>
+          </view>
+          <view class="card-badges">
+            <view class="badge badge-default" wx:if="{{item.isDefault}}">默认</view>
+            <view class="badge badge-builtin" wx:if="{{item.isBuiltin}}">内置</view>
+          </view>
+        </view>
+
+        <!-- 元信息行 -->
+        <view class="card-meta">
+          <view class="meta-item" wx:if="{{item.scene}}">
+            <text class="meta-icon">📍</text>
+            <text class="meta-text">{{item.scene}}</text>
+          </view>
+          <view class="meta-item" wx:if="{{item.tone}}">
+            <text class="meta-icon">🎭</text>
+            <text class="meta-text">{{item.tone}}</text>
+          </view>
+          <view class="meta-item" wx:if="{{item.audience}}">
+            <text class="meta-icon">👥</text>
+            <text class="meta-text">{{item.audience}}</text>
+          </view>
+          <view class="meta-item" wx:if="{{item.usageCount > 0}}">
+            <text class="meta-icon">📊</text>
+            <text class="meta-text">已用 {{item.usageCount}} 次</text>
+          </view>
+        </view>
+
+        <!-- 内容预览（前2行） -->
+        <view class="card-preview">
+          <text>{{item.contentPreview || item.content}}</text>
+        </view>
+
+        <!-- 操作栏 -->
+        <view class="card-actions">
+          <view class="action-btn" bindtap="onUseTemplate" data-id="{{item.id}}">
+            <text class="action-icon">🚀</text>
+            <text>使用</text>
+          </view>
+          <view class="action-btn" bindtap="onPreviewTemplate" data-id="{{item.id}}">
+            <text class="action-icon">👁️</text>
+            <text>预览</text>
+          </view>
+          <view class="action-btn" bindtap="onSetDefault" data-id="{{item.id}}">
+            <text class="action-icon">{{item.isDefault ? '⭐' : '☆'}}</text>
+            <text>{{item.isDefault ? '已默认' : '设为默认'}}</text>
+          </view>
+          <view class="action-btn" bindtap="onCopyTemplate" data-id="{{item.id}}">
+            <text class="action-icon">📄</text>
+            <text>复制</text>
+          </view>
+          <view class="action-btn" bindtap="onEditTemplate" data-id="{{item.id}}">
+            <text class="action-icon">✏️</text>
+            <text>编辑</text>
+          </view>
+          <view class="action-btn action-danger" bindtap="onDeleteTemplate" data-id="{{item.id}}">
+            <text class="action-icon">🗑️</text>
+            <text>删除</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!loading && filteredTemplates.length === 0}}">
+    <view class="empty-illustration">
+      <view class="empty-circle">
+        <text class="empty-icon">📝</text>
+      </view>
+    </view>
+    <text class="empty-title">暂无匹配的模板</text>
+    <text class="empty-desc">试试调整筛选条件，或点击右下角新建一个模板</text>
+    <view class="empty-action" bindtap="onAddTemplate">
+      <text class="empty-action-icon">+</text>
+      <text>新建模板</text>
+    </view>
+  </view>
+
+  <!-- FAB 添加按钮 -->
+  <view class="fab" bindtap="onAddTemplate" hover-class="fab-hover">
+    <view class="fab-ripple"></view>
+    <text class="fab-icon">+</text>
+  </view>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- 编辑器覆盖层（分步滑出面板） -->
+  <!-- ══════════════════════════════════════════ -->
+  <view class="overlay {{showEditor ? 'overlay-visible' : ''}}" catchtouchmove="true">
+    <view class="overlay-mask" bindtap="onCloseEditor"></view>
+    <view class="editor-panel">
+      <!-- 编辑器头部 -->
+      <view class="editor-header">
+        <view class="editor-close" bindtap="onCloseEditor">✕</view>
+        <text class="editor-title">{{editMode ? '编辑模板' : '新建模板'}}</text>
+        <view class="editor-spacer"></view>
+      </view>
+
+      <!-- 步骤指示器 -->
+      <view class="step-indicator">
+        <view class="step-dot {{editorStep >= 1 ? 'step-active' : ''}} {{editorStep > 1 ? 'step-done' : ''}}">
+          <text class="step-num">1</text>
+        </view>
+        <view class="step-line {{editorStep > 1 ? 'step-line-done' : ''}}"></view>
+        <view class="step-dot {{editorStep >= 2 ? 'step-active' : ''}} {{editorStep > 2 ? 'step-done' : ''}}">
+          <text class="step-num">2</text>
+        </view>
+        <view class="step-line {{editorStep > 2 ? 'step-line-done' : ''}}"></view>
+        <view class="step-dot {{editorStep >= 3 ? 'step-active' : ''}} {{editorStep > 3 ? 'step-done' : ''}}">
+          <text class="step-num">3</text>
+        </view>
+        <view class="step-line {{editorStep > 3 ? 'step-line-done' : ''}}"></view>
+        <view class="step-dot {{editorStep >= 4 ? 'step-active' : ''}} {{editorStep > 4 ? 'step-done' : ''}}">
+          <text class="step-num">4</text>
+        </view>
+        <view class="step-line {{editorStep > 4 ? 'step-line-done' : ''}}"></view>
+        <view class="step-dot {{editorStep >= 5 ? 'step-active' : ''}}">
+          <text class="step-num">5</text>
+        </view>
+      </view>
+      <view class="step-labels">
+        <text class="step-label {{editorStep === 1 ? 'step-label-active' : ''}}">基本信息</text>
+        <text class="step-label {{editorStep === 2 ? 'step-label-active' : ''}}">风格设置</text>
+        <text class="step-label {{editorStep === 3 ? 'step-label-active' : ''}}">插入变量</text>
+        <text class="step-label {{editorStep === 4 ? 'step-label-active' : ''}}">编写内容</text>
+        <text class="step-label {{editorStep === 5 ? 'step-label-active' : ''}}">预览确认</text>
+      </view>
+
+      <!-- 步骤内容区域 -->
+      <scroll-view class="editor-body" scroll-y>
+        <!-- Step 1: 基本信息 -->
+        <view class="step-content" wx:if="{{editorStep === 1}}">
+          <view class="form-group">
+            <text class="form-label">模板名称 <text class="required">*</text></text>
+            <input class="form-input" value="{{form.name}}" placeholder="输入模板名称" bindinput="onFormNameInput" />
+          </view>
+
+          <view class="form-group">
+            <text class="form-label">模板类型</text>
+            <picker range="{{formTypes}}" bindchange="onFormTypeChange">
+              <view class="form-picker">
+                <text>{{form.type}}</text>
+                <text class="picker-arrow">▾</text>
+              </view>
+            </picker>
+          </view>
+
+          <view class="form-group">
+            <text class="form-label">使用场景</text>
+            <picker range="{{sceneOptions}}" bindchange="onFormSceneChange">
+              <view class="form-picker">
+                <text>{{form.scene || '选择场景'}}</text>
+                <text class="picker-arrow">▾</text>
+              </view>
+            </picker>
+          </view>
+
+          <view class="form-group">
+            <text class="form-label">受众对象</text>
+            <picker range="{{audienceOptions}}" bindchange="onFormAudienceChange">
+              <view class="form-picker">
+                <text>{{form.audience || '选择受众'}}</text>
+                <text class="picker-arrow">▾</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+
+        <!-- Step 2: 风格设置 -->
+        <view class="step-content" wx:if="{{editorStep === 2}}">
+          <view class="form-group">
+            <text class="form-label">语气风格</text>
+            <view class="chip-grid">
+              <view class="chip {{form.tone === item ? 'chip-active' : ''}}" wx:for="{{toneOptions}}" wx:key="*this" bindtap="onFormToneSelect" data-tone="{{item}}">
+                <text>{{item}}</text>
+              </view>
+            </view>
+          </view>
+
+          <view class="form-group">
+            <text class="form-label">内容长度</text>
+            <view class="chip-grid">
+              <view class="chip {{form.length === item.value ? 'chip-active' : ''}}" wx:for="{{lengthOptions}}" wx:key="value" bindtap="onFormLengthSelect" data-length="{{item.value}}">
+                <text>{{item.label}}</text>
+              </view>
+            </view>
+          </view>
+
+          <view class="form-group">
+            <text class="form-label">内容结构（可多选）</text>
+            <view class="chip-grid">
+              <view class="chip {{item.selected ? 'chip-active' : ''}}" wx:for="{{structureOptions}}" wx:key="value" bindtap="onFormStructureToggle" data-index="{{index}}">
+                <text>{{item.label}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- Step 3: 变量插入 -->
+        <view class="step-content" wx:if="{{editorStep === 3}}">
+          <view class="var-intro">
+            <text class="var-intro-text">点击变量标签，将在下一步插入到模板内容中。变量会在生成时自动替换为实际数据。</text>
+          </view>
+
+          <view class="var-category" wx:for="{{variableGroups}}" wx:key="category" wx:for-item="group">
+            <text class="var-category-title">{{group.category}}</text>
+            <view class="var-chips">
+              <view class="var-chip {{item.inserted ? 'var-chip-inserted' : ''}}" wx:for="{{group.items}}" wx:key="name" wx:for-item="vitem" bindtap="onToggleVar" data-var="{{vitem.name}}">
+                <text class="var-chip-name">{{vitem.name}}</text>
+                <text class="var-chip-desc">{{vitem.desc}}</text>
+                <text class="var-chip-check" wx:if="{{vitem.inserted}}">✓</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- Step 4: 编写内容 -->
+        <view class="step-content" wx:if="{{editorStep === 4}}">
+          <view class="form-group">
+            <view class="textarea-toolbar">
+              <text class="form-label">模板内容 <text class="required">*</text></text>
+              <view class="toolbar-btn" bindtap="onGenerateDraft">
+                <text class="toolbar-icon">✨</text>
+                <text>AI 草稿</text>
+              </view>
+            </view>
+            <textarea
+              class="form-textarea"
+              value="{{form.content}}"
+              placeholder="在此编写模板内容，可使用变量标签…"
+              bindinput="onFormContentInput"
+              auto-height
+              maxlength="800"
+            />
+            <view class="char-count">{{form.content.length || 0}}/800</view>
+          </view>
+
+          <view class="form-group">
+            <text class="form-label">快速插入变量</text>
+            <view class="var-chips-inline">
+              <view class="var-chip-mini" wx:for="{{allVariables}}" wx:key="name" bindtap="onInsertVar" data-var="{{item.name}}">
+                <text>{{item.name}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- Step 5: 预览确认 -->
+        <view class="step-content" wx:if="{{editorStep === 5}}">
+          <view class="preview-card">
+            <view class="preview-header">
+              <text class="preview-title">预览效果</text>
+              <text class="preview-hint">以下为模拟数据填充后的效果</text>
+            </view>
+            <view class="preview-body">
+              <view class="preview-meta">
+                <text class="preview-meta-item">📋 {{form.name}}</text>
+                <text class="preview-meta-item">📂 {{form.type}}</text>
+                <text class="preview-meta-item" wx:if="{{form.scene}}">📍 {{form.scene}}</text>
+                <text class="preview-meta-item" wx:if="{{form.tone}}">🎭 {{form.tone}}</text>
+              </view>
+              <view class="preview-content">
+                <text>{{previewContent}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 底部导航按钮 -->
+      <view class="editor-footer">
+        <view class="editor-nav-btn editor-prev {{editorStep <= 1 ? 'btn-disabled' : ''}}" bindtap="onEditorPrev" wx:if="{{editorStep > 1}}">
+          <text>上一步</text>
+        </view>
+        <view class="editor-spacer-left" wx:if="{{editorStep <= 1}}"></view>
+        <view class="editor-nav-btn editor-next" bindtap="onEditorNext" wx:if="{{editorStep < 5}}">
+          <text>下一步</text>
+        </view>
+        <view class="editor-nav-btn editor-save" bindtap="onSaveTemplate" wx:if="{{editorStep === 5}}">
+          <text>{{editMode ? '保存修改' : '创建模板'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- 预览覆盖层 -->
+  <!-- ══════════════════════════════════════════ -->
+  <view class="overlay {{showPreview ? 'overlay-visible' : ''}}" catchtouchmove="true">
+    <view class="overlay-mask" bindtap="onClosePreview"></view>
+    <view class="preview-panel">
+      <view class="preview-panel-header">
+        <text class="preview-panel-title">模板预览</text>
+        <view class="preview-panel-close" bindtap="onClosePreview">✕</view>
+      </view>
+      <scroll-view class="preview-panel-body" scroll-y>
+        <view class="preview-detail-name">{{previewTemplate.name}}</view>
+        <view class="preview-detail-tags">
+          <view class="type-tag">{{previewTemplate.type}}</view>
+          <view class="badge badge-default" wx:if="{{previewTemplate.isDefault}}">默认</view>
+          <view class="badge badge-builtin" wx:if="{{previewTemplate.isBuiltin}}">内置</view>
+        </view>
+        <view class="preview-detail-meta">
+          <text wx:if="{{previewTemplate.scene}}">📍 {{previewTemplate.scene}}</text>
+          <text wx:if="{{previewTemplate.tone}}"> · 🎭 {{previewTemplate.tone}}</text>
+          <text wx:if="{{previewTemplate.audience}}"> · 👥 {{previewTemplate.audience}}</text>
+        </view>
+        <view class="preview-detail-content">
+          <text>{{previewTemplate.content}}</text>
+        </view>
+        <view class="preview-detail-stats">
+          <text>使用次数：{{previewTemplate.usageCount || 0}}</text>
+        </view>
+      </scroll-view>
+      <view class="preview-panel-footer">
+        <view class="preview-use-btn" bindtap="onUsePreviewTemplate">
+          <text>使用此模板</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!-- 默认模板选择器覆盖层 -->
+  <!-- ══════════════════════════════════════════ -->
+  <view class="overlay {{showDefaultPicker ? 'overlay-visible' : ''}}" catchtouchmove="true">
+    <view class="overlay-mask" bindtap="onCloseDefaultPicker"></view>
+    <view class="picker-panel">
+      <view class="picker-header">
+        <text class="picker-title">选择默认模板</text>
+        <view class="picker-close" bindtap="onCloseDefaultPicker">✕</view>
+      </view>
+      <scroll-view class="picker-body" scroll-y>
+        <view class="picker-item {{item.isDefault ? 'picker-item-active' : ''}}" wx:for="{{templates}}" wx:key="id" bindtap="onPickDefault" data-id="{{item.id}}">
+          <view class="picker-item-main">
+            <text class="picker-item-name">{{item.name}}</text>
+            <text class="picker-item-type">{{item.type}}</text>
+          </view>
+          <text class="picker-item-check" wx:if="{{item.isDefault}}">✓</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

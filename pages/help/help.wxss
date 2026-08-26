@@ -1,0 +1,326 @@
+/**
+ * 帮助页面样式
+ * 梦幻薄荷风格 #4FB8A6
+ * 手风琴展开/收起动画
+ */
+
+/* ===== 页面容器 ===== */
+.page-container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #E8F6F3 0%, #F0FAF8 30%, #FAFCFB 100%);
+  padding-bottom: 60rpx;
+}
+
+/* ===== 顶部装饰 ===== */
+.header-decor {
+  position: relative;
+  padding: 80rpx 40rpx 60rpx;
+  overflow: hidden;
+}
+
+.decor-circle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.15;
+}
+
+.c1 {
+  width: 300rpx;
+  height: 300rpx;
+  background: #4FB8A6;
+  top: -80rpx;
+  right: -60rpx;
+}
+
+.c2 {
+  width: 180rpx;
+  height: 180rpx;
+  background: #7FD4C6;
+  top: 40rpx;
+  left: -40rpx;
+}
+
+.header-title {
+  position: relative;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #2D7D7B;
+  margin-bottom: 12rpx;
+}
+
+.header-sub {
+  position: relative;
+  font-size: 26rpx;
+  color: #8BBFBA;
+}
+
+/* ===== 手风琴区域 ===== */
+.accordion-wrap {
+  padding: 0 28rpx;
+}
+
+.accordion-item {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(79, 184, 166, 0.08);
+  overflow: hidden;
+  transition: box-shadow 0.3s ease;
+}
+
+.accordion-item.expanded {
+  box-shadow: 0 6rpx 28rpx rgba(79, 184, 166, 0.16);
+}
+
+.accordion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 36rpx;
+  position: relative;
+  z-index: 2;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.section-icon {
+  font-size: 36rpx;
+  margin-right: 16rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2D7D7B;
+}
+
+/* 箭头动画 */
+.arrow-wrap {
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arrow {
+  width: 16rpx;
+  height: 16rpx;
+  border-right: 3rpx solid #4FB8A6;
+  border-bottom: 3rpx solid #4FB8A6;
+  transform: rotate(45deg);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-top: -6rpx;
+}
+
+.arrow-up {
+  transform: rotate(-135deg);
+  margin-top: 6rpx;
+}
+
+/* ===== 手风琴内容区动画 ===== */
+.accordion-body {
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.35s ease,
+              padding 0.35s ease;
+}
+
+.body-hide {
+  max-height: 0;
+  opacity: 0;
+  padding: 0 36rpx;
+}
+
+.body-show {
+  max-height: 2000rpx;
+  opacity: 1;
+  padding: 4rpx 36rpx 36rpx;
+}
+
+/* ===== 信息项（教程/隐私/协议） ===== */
+.info-item {
+  margin-bottom: 24rpx;
+  padding-left: 16rpx;
+  border-left: 4rpx solid #B8EDE4;
+}
+
+.info-label {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #4FB8A6;
+  margin-bottom: 6rpx;
+}
+
+.info-text {
+  display: block;
+  font-size: 26rpx;
+  color: #5A6B6A;
+  line-height: 1.7;
+}
+
+/* ===== Q&A 格式 ===== */
+.qa-item {
+  margin-bottom: 28rpx;
+  background: linear-gradient(135deg, #F6FDFC 0%, #F0FAF8 100%);
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.qa-question,
+.qa-answer {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 12rpx;
+}
+
+.qa-answer {
+  margin-bottom: 0;
+}
+
+.qa-badge {
+  flex-shrink: 0;
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 44rpx;
+  text-align: center;
+  border-radius: 12rpx;
+  background: linear-gradient(135deg, #4FB8A6 0%, #6DCDB9 100%);
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 700;
+  margin-right: 16rpx;
+  margin-top: 2rpx;
+}
+
+.ans-badge {
+  background: linear-gradient(135deg, #F6D9C8 0%, #F0C4A8 100%);
+  color: #8B6345;
+}
+
+.qa-text {
+  font-size: 26rpx;
+  color: #4A5A59;
+  line-height: 1.7;
+  flex: 1;
+}
+
+/* ===== 版本展示 ===== */
+.version-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40rpx 0;
+}
+
+.version-icon {
+  font-size: 80rpx;
+  margin-bottom: 16rpx;
+}
+
+.version-number {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #2D7D7B;
+  margin-bottom: 8rpx;
+}
+
+.version-note {
+  font-size: 24rpx;
+  color: #8BBFBA;
+}
+
+/* ===== 意见反馈区 ===== */
+.feedback-section {
+  margin: 36rpx 28rpx 0;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(79, 184, 166, 0.08);
+  overflow: hidden;
+}
+
+.feedback-header {
+  display: flex;
+  align-items: center;
+  padding: 32rpx 36rpx 16rpx;
+}
+
+.feedback-icon {
+  font-size: 36rpx;
+  margin-right: 12rpx;
+}
+
+.feedback-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #2D7D7B;
+}
+
+.feedback-body {
+  padding: 0 36rpx 32rpx;
+}
+
+.feedback-input {
+  width: 100%;
+  min-height: 160rpx;
+  padding: 24rpx;
+  background: #F6FDFC;
+  border: 2rpx solid #E0F2EE;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  color: #3A4A49;
+  line-height: 1.7;
+  box-sizing: border-box;
+  transition: border-color 0.3s ease;
+}
+
+.feedback-input:focus {
+  border-color: #4FB8A6;
+}
+
+.feedback-placeholder {
+  color: #B0C9C4;
+  font-size: 28rpx;
+}
+
+.feedback-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+}
+
+.char-count {
+  font-size: 22rpx;
+  color: #B0C9C4;
+}
+
+.submit-btn {
+  padding: 16rpx 48rpx;
+  background: linear-gradient(135deg, #4FB8A6 0%, #6DCDB9 100%);
+  border-radius: 40rpx;
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+  box-shadow: 0 4rpx 16rpx rgba(79, 184, 166, 0.3);
+  transition: all 0.3s ease;
+}
+
+.submit-btn:active {
+  transform: scale(0.96);
+  box-shadow: 0 2rpx 8rpx rgba(79, 184, 166, 0.2);
+}
+
+.submit-btn.submitted {
+  background: linear-gradient(135deg, #A8E0D6 0%, #C2EBE4 100%);
+  box-shadow: none;
+}
+
+/* ===== 底部留白 ===== */
+.bottom-spacer {
+  height: 60rpx;
+}

@@ -1,0 +1,466 @@
+<wxs src="./tools.wxs" module="tools" />
+<view class="container">
+  <!-- Section 1: 课堂信息 (梦幻重设计) -->
+  <view class="section info-section">
+    <!-- 梦境光斑装饰层 -->
+    <view class="dream-orbs" aria-hidden="true">
+      <view class="orb orb-mint"></view>
+      <view class="orb orb-sky"></view>
+      <view class="orb orb-peach"></view>
+    </view>
+
+    <!-- 漂浮纸片卡片 -->
+    <view class="dream-card">
+      <!-- 顶部晨光线 -->
+      <view class="dawn-line"></view>
+
+      <!-- 标题区 -->
+      <view class="info-header">
+        <view class="info-header-left">
+          <view class="stamp">
+            <view class="stamp-icon"></view>
+          </view>
+          <view class="info-title-group">
+            <text class="info-title">课堂信息</text>
+            <text class="info-subtitle">把这一节课，整理成可回看的线索</text>
+          </view>
+        </view>
+        <view class="info-badge {{formProgress >= 6 ? 'complete' : ''}}">
+          <text class="badge-text">{{formProgress >= 6 ? '已填写' : '填写中 ' + formProgress + '/6'}}</text>
+        </view>
+      </view>
+
+      <!-- 点状纸纹分隔 -->
+      <view class="paper-divider"></view>
+
+      <!-- 表单区域 -->
+      <view class="form-body">
+        <!-- 学生姓名 -->
+        <view class="form-item field-enter" style="--delay: 0">
+          <text class="form-label">学生姓名</text>
+          <input class="dream-input" placeholder="请输入学生姓名" placeholder-class="dream-ph" value="{{studentName}}" bindinput="onInputStudentName" />
+        </view>
+
+        <!-- 日期 + 时段 -->
+        <view class="form-row field-enter" style="--delay: 1">
+          <view class="form-item form-col">
+            <text class="form-label">上课日期</text>
+            <picker mode="date" value="{{classDate}}" bindchange="onPickDate">
+              <view class="dream-input picker-value {{!classDate ? 'empty' : ''}}">{{classDate || '选择日期'}}</view>
+            </picker>
+          </view>
+          <view class="form-item form-col">
+            <text class="form-label">授课时段</text>
+            <input class="dream-input" placeholder="如 18:00-20:00" placeholder-class="dream-ph" value="{{classTime}}" bindinput="onInputClassTime" />
+          </view>
+        </view>
+
+        <!-- 学段 + 年级 -->
+        <view class="form-row field-enter" style="--delay: 2">
+          <view class="form-item form-col">
+            <text class="form-label">学段</text>
+            <picker range="{{stageList}}" value="{{stageIndex}}" bindchange="onPickStage">
+              <view class="dream-input picker-value {{stageIndex < 0 ? 'empty' : ''}}">{{stageList[stageIndex] || '选择学段'}}</view>
+            </picker>
+          </view>
+          <view class="form-item form-col">
+            <text class="form-label">年级</text>
+            <picker range="{{gradeList}}" value="{{gradeIndex}}" bindchange="onPickGrade">
+              <view class="dream-input picker-value {{gradeIndex < 0 ? 'empty' : ''}}">{{gradeList[gradeIndex] || '选择年级'}}</view>
+            </picker>
+          </view>
+        </view>
+
+        <!-- 学科 -->
+        <view class="form-item field-enter" style="--delay: 3">
+          <text class="form-label">学科</text>
+          <input class="dream-input" placeholder="请输入学科" placeholder-class="dream-ph" value="{{subject}}" bindinput="onInputSubject" />
+        </view>
+
+        <!-- 教学板块 -->
+        <view class="form-item field-enter" style="--delay: 4">
+          <text class="form-label">教学板块</text>
+          <view class="module-cards">
+            <view class="dream-module-card {{selectedModule === index ? 'selected' : ''}}" wx:for="{{modules}}" wx:key="title" bindtap="onPickModule" data-index="{{index}}">
+              <view class="module-color-bar"></view>
+              <view class="module-content">
+                <view class="module-top-row">
+                  <text class="module-title">{{item.title}}</text>
+                  <view class="module-dot"></view>
+                </view>
+                <text class="module-desc">{{item.desc}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 本节课内容 (选择式面板) -->
+        <view class="form-item lesson-panel field-enter" style="--delay: 5" wx:if="{{selectedModule >= 0}}">
+          <!-- 面板头部 -->
+          <view class="lesson-panel-head">
+            <view class="lesson-book-tab"></view>
+            <view class="lesson-head-text">
+              <text class="lesson-panel-title">本节课内容</text>
+              <text class="lesson-panel-hint">优先点选课堂内容，选项不够时再补充一句</text>
+            </view>
+          </view>
+
+          <!-- 已选摘要 -->
+          <view class="lesson-summary">
+            <text class="lesson-summary-text">{{lessonSummary || '请选择本节课内容'}}</text>
+          </view>
+
+          <!-- 教材同步选择面板 -->
+          <view class="lesson-section" wx:if="{{selectedModule === 0}}">
+            <!-- 教材版本 单选 -->
+            <view class="choice-group">
+              <text class="choice-label">教材版本</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.textbook.versions}}" wx:key="*this"
+                  class="choice-chip {{lessonContent.textbook.version === item ? 'selected' : ''}}"
+                  bindtap="onSelectSingle" data-section="textbook" data-field="version" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+                <view class="choice-chip {{showTextbookOther ? 'selected' : ''}}" bindtap="toggleOtherInput" data-which="textbookOther">
+                  <text>其他</text>
+                </view>
+              </view>
+              <input wx:if="{{showTextbookOther}}" class="other-input" placeholder="补充具体内容" placeholder-class="dream-ph" value="{{custom.textbookOther}}" bindinput="onInputCustom" data-which="textbookOther" />
+            </view>
+
+            <!-- 册别 单选 -->
+            <view class="choice-group">
+              <text class="choice-label">册别/学期</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.textbook.volumes}}" wx:key="*this"
+                  class="choice-chip {{lessonContent.textbook.volume === item ? 'selected' : ''}}"
+                  bindtap="onSelectSingle" data-section="textbook" data-field="volume" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 单元 单选 -->
+            <view class="choice-group">
+              <text class="choice-label">单元/章节</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.textbook.chapters}}" wx:key="*this"
+                  class="choice-chip {{lessonContent.textbook.chapter === item ? 'selected' : ''}}"
+                  bindtap="onSelectSingle" data-section="textbook" data-field="chapter" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 课题 单选卡片 -->
+            <view class="choice-group">
+              <text class="choice-label">课题</text>
+              <view class="choice-cards">
+                <view wx:for="{{subjectTopics}}" wx:key="*this"
+                  class="choice-card {{lessonContent.textbook.lessonTitle === item ? 'selected' : ''}}"
+                  bindtap="onSelectSingle" data-section="textbook" data-field="lessonTitle" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 知识点 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">本节知识点</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.textbook.knowledgePoints}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.textbook.knowledgePoints, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="textbook" data-field="knowledgePoints" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 课堂重点 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">课堂重点</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.textbook.classFocus}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.textbook.classFocus, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="textbook" data-field="classFocus" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 易错点 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">学生易错点</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.textbook.commonMistakes}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.textbook.commonMistakes, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="textbook" data-field="commonMistakes" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 课后作业 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">课后作业</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.textbook.homeworkType}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.textbook.homeworkType, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="textbook" data-field="homeworkType" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 专题突破选择面板 -->
+          <view class="lesson-section" wx:if="{{selectedModule === 1}}">
+            <!-- 专题名称 单选卡片 -->
+            <view class="choice-group">
+              <text class="choice-label">专题名称</text>
+              <view class="choice-cards">
+                <view wx:for="{{lessonOptions.topic.names}}" wx:key="*this"
+                  class="choice-card {{lessonContent.topic.topicName === item ? 'selected' : ''}}"
+                  bindtap="onSelectSingle" data-section="topic" data-field="topicName" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+                <view class="choice-card {{showTopicOther ? 'selected' : ''}}" bindtap="toggleOtherInput" data-which="topicOther">
+                  <text>其他</text>
+                </view>
+              </view>
+              <input wx:if="{{showTopicOther}}" class="other-input" placeholder="补充具体内容" placeholder-class="dream-ph" value="{{custom.topicOther}}" bindinput="onInputCustom" data-which="topicOther" />
+            </view>
+
+            <!-- 关联知识点 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">关联知识点</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.topic.relatedKnowledge}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.topic.relatedKnowledge, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="topic" data-field="relatedKnowledge" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 训练目标 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">本节训练目标</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.topic.trainingGoal}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.topic.trainingGoal, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="topic" data-field="trainingGoal" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 典型题型 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">典型题型</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.topic.typicalProblems}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.topic.typicalProblems, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="topic" data-field="typicalProblems" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 薄弱点 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">学生薄弱点</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.topic.weakPoints}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.topic.weakPoints, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="topic" data-field="weakPoints" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 巩固建议 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">课后巩固建议</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.topic.consolidationAdvice}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.topic.consolidationAdvice, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="topic" data-field="consolidationAdvice" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 题型集训选择面板 -->
+          <view class="lesson-section" wx:if="{{selectedModule === 2}}">
+            <!-- 题型名称 单选卡片 -->
+            <view class="choice-group">
+              <text class="choice-label">题型名称</text>
+              <view class="choice-cards">
+                <view wx:for="{{lessonOptions.questionType.names}}" wx:key="*this"
+                  class="choice-card {{lessonContent.questionType.questionTypeName === item ? 'selected' : ''}}"
+                  bindtap="onSelectSingle" data-section="questionType" data-field="questionTypeName" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+                <view class="choice-card {{showQuestionTypeOther ? 'selected' : ''}}" bindtap="toggleOtherInput" data-which="questionTypeOther">
+                  <text>其他</text>
+                </view>
+              </view>
+              <input wx:if="{{showQuestionTypeOther}}" class="other-input" placeholder="补充具体内容" placeholder-class="dream-ph" value="{{custom.questionTypeOther}}" bindinput="onInputCustom" data-which="questionTypeOther" />
+            </view>
+
+            <!-- 训练内容 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">训练内容</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.questionType.trainingContent}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.questionType.trainingContent, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="questionType" data-field="trainingContent" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 解题方法 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">解题方法</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.questionType.solvingMethods}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.questionType.solvingMethods, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="questionType" data-field="solvingMethods" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 典型错因 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">典型错因</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.questionType.typicalMistakes}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.questionType.typicalMistakes, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="questionType" data-field="typicalMistakes" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 强化能力 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">需要强化的能力</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.questionType.abilityFocus}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.questionType.abilityFocus, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="questionType" data-field="abilityFocus" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 课后任务 多选 -->
+            <view class="choice-group">
+              <text class="choice-label">课后任务</text>
+              <view class="choice-chips">
+                <view wx:for="{{lessonOptions.questionType.homeworkType}}" wx:key="*this"
+                  class="choice-chip {{tools.contains(lessonContent.questionType.homeworkType, item) ? 'selected' : ''}}"
+                  bindtap="onSelectMulti" data-section="questionType" data-field="homeworkType" data-value="{{item}}">
+                  <text>{{item}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 补充说明 (弱化展示) -->
+          <view class="lesson-supplement">
+            <text class="choice-label">补充说明</text>
+            <textarea class="lesson-supplement-textarea" placeholder="选项没有覆盖时再填写" placeholder-class="dream-ph" value="{{lessonContent.supplement}}" bindinput="onInputSupplement" auto-height maxlength="200" />
+          </view>
+
+          <!-- 操作栏 -->
+          <view class="lesson-actions">
+            <view class="lesson-clear-btn" bindtap="clearCurrentModule">
+              <text>清空本节选择</text>
+            </view>
+          </view>
+
+          <!-- 错误提示 -->
+          <view class="lesson-error" wx:if="{{lessonError}}">
+            <text class="lesson-error-text">{{lessonError}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 纸页折角 -->
+      <view class="page-fold"></view>
+    </view>
+  </view>
+
+  <!-- Template selector bar -->
+  <view class="template-bar">
+    <view class="template-bar-left">
+      <text class="template-bar-label">当前模板</text>
+      <text class="template-bar-name">{{currentTemplate.name || '系统默认'}}</text>
+    </view>
+    <view class="template-bar-btn" bindtap="onShowTemplatePicker">
+      <text>更换</text>
+    </view>
+  </view>
+
+  <!-- Section 2: 课堂表现 (保持不变) -->
+  <view class="section">
+    <view class="section-title">课堂表现</view>
+    <view class="form-card">
+      <view class="perf-item" wx:for="{{performanceDimensions}}" wx:key="dimension">
+        <text class="form-label perf-label">{{item.dimension}}</text>
+        <tag-selector items="{{item.options}}" selected="{{item.selected}}" dimension="{{item.dimension}}" bind:select="onSelectPerformance" />
+      </view>
+    </view>
+  </view>
+
+  <!-- Section 3: 生成结果 (保持不变) -->
+  <view class="section">
+    <view class="section-title">生成结果</view>
+    <result-panel content="{{feedbackResult}}" loading="{{loading}}" error="{{errorMsg}}" bind:rephrase="rephrase" bind:copy="copyFeedback" />
+  </view>
+
+  <!-- Bottom Button -->
+  <view class="bottom-bar">
+    <button class="btn-generate" bindtap="generateFeedback" loading="{{loading}}">生成反馈</button>
+  </view>
+
+  <!-- Template picker overlay (bottom sheet) -->
+  <view class="template-picker-mask {{showTemplatePicker ? 'show' : ''}}" bindtap="onCloseTemplatePicker"></view>
+  <view class="template-picker {{showTemplatePicker ? 'show' : ''}}">
+    <view class="template-picker-header">
+      <text class="template-picker-title">选择模板</text>
+      <view class="template-picker-close" bindtap="onCloseTemplatePicker">
+        <text>✕</text>
+      </view>
+    </view>
+    <scroll-view scroll-y class="template-picker-list">
+      <!-- No template option -->
+      <view class="template-picker-item {{!currentTemplate ? 'selected' : ''}}" bindtap="onSelectTemplate" data-id="">
+        <view class="template-picker-item-left">
+          <text class="template-picker-item-name">系统默认</text>
+          <text class="template-picker-item-desc">使用内置反馈生成逻辑</text>
+        </view>
+        <view class="template-picker-check" wx:if="{{!currentTemplate}}">✓</view>
+      </view>
+      <!-- Template list -->
+      <view class="template-picker-item {{currentTemplate.id === item.id ? 'selected' : ''}}"
+        wx:for="{{templates}}" wx:key="id"
+        bindtap="onSelectTemplate" data-id="{{item.id}}">
+        <view class="template-picker-item-left">
+          <text class="template-picker-item-name">{{item.name}}</text>
+          <text class="template-picker-item-desc">{{item.description || item.teachingBlock || '自定义模板'}}</text>
+        </view>
+        <view class="template-picker-check" wx:if="{{currentTemplate.id === item.id}}">✓</view>
+      </view>
+      <!-- Empty state -->
+      <view class="template-picker-empty" wx:if="{{templates.length === 0}}">
+        <text>暂无自定义模板，可前往模板管理页面创建</text>
+      </view>
+    </scroll-view>
+  </view>
+</view>

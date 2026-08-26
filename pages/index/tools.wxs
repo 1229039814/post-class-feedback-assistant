@@ -1,0 +1,12 @@
+// tools.wxs - WXML 辅助函数
+var contains = function(arr, item) {
+  if (!arr) return false;
+  for (var i = 0; i < arr.length; i++) {
+    if (arr[i] === item) return true;
+  }
+  return false;
+}
+
+module.exports = {
+  contains: contains
+}

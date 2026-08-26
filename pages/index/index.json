@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "课后反馈助手",
+  "usingComponents": {
+    "tag-selector": "/components/tag-selector/tag-selector",
+    "result-panel": "/components/result-panel/result-panel"
+  }
+}

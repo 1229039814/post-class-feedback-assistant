@@ -1,0 +1,96 @@
+<view class="page">
+  <!-- Search Bar -->
+  <view class="search-bar">
+    <input class="search-input" placeholder="搜索学生姓名..." bindinput="onSearch" value="{{searchKey}}" />
+  </view>
+
+  <!-- Class Filter Pills -->
+  <scroll-view scroll-x class="class-filter" wx:if="{{classList.length > 1}}">
+    <view
+      wx:for="{{classList}}"
+      wx:key="*this"
+      class="pill {{selectedClass === item ? 'pill-active' : ''}}"
+      data-cls="{{item}}"
+      bindtap="onSelectClass"
+    >{{item}}</view>
+  </scroll-view>
+
+  <!-- Empty State -->
+  <view class="empty-state" wx:if="{{filtered.length === 0}}">
+    <text class="empty-icon">📚</text>
+    <text class="empty-title">暂无学生</text>
+    <text class="empty-desc">点击下方按钮添加你的第一个学生吧</text>
+  </view>
+
+  <!-- Student Cards -->
+  <view class="student-list">
+    <view class="student-card" wx:for="{{filtered}}" wx:key="id">
+      <view class="card-header">
+        <view class="card-name-row">
+          <text class="card-name">{{item.name}}</text>
+          <text class="card-class" wx:if="{{item.className}}">{{item.className}}</text>
+        </view>
+        <view class="card-actions">
+          <text class="action-btn edit-btn" data-id="{{item.id}}" bindtap="onEditStudent">✏️</text>
+          <text class="action-btn del-btn" data-id="{{item.id}}" bindtap="onDeleteTap">🗑️</text>
+        </view>
+      </view>
+      <view class="card-tags" wx:if="{{item.tags.length > 0}}">
+        <text class="tag" wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text>
+      </view>
+      <view class="card-note" wx:if="{{item.note}}">
+        <text class="note-text">📝 {{item.note}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Add Button -->
+  <view class="fab" bindtap="onAddStudent">+</view>
+
+  <!-- Add/Edit Form Overlay -->
+  <view class="overlay {{showForm ? 'show' : ''}}" catchtap="onCancelForm">
+    <view class="form-modal" catchtap="onStopPropagation">
+      <text class="form-title">{{isEdit ? '编辑学生' : '添加学生'}}</text>
+      <view class="form-field">
+        <text class="field-label">姓名 *</text>
+        <input class="field-input" placeholder="请输入学生姓名" value="{{form.name}}" bindinput="onFormNameInput" />
+      </view>
+      <view class="form-field">
+        <text class="field-label">班级</text>
+        <input class="field-input" placeholder="请输入班级" value="{{form.className}}" bindinput="onFormClassInput" />
+      </view>
+      <view class="form-field">
+        <text class="field-label">标签</text>
+        <view class="tags-grid">
+          <view
+            wx:for="{{builtinTags}}"
+            wx:key="*this"
+            class="tag-option {{selectedFormTags.indexOf(item) >= 0 ? 'tag-selected' : ''}}"
+            data-tag="{{item}}"
+            bindtap="onToggleTag"
+          >{{item}}</view>
+        </view>
+      </view>
+      <view class="form-field">
+        <text class="field-label">备注</text>
+        <textarea class="field-textarea" placeholder="备注信息..." value="{{form.note}}" bindinput="onFormNoteInput" />
+      </view>
+      <view class="form-btns">
+        <view class="btn-cancel" bindtap="onCancelForm">取消</view>
+        <view class="btn-save" bindtap="onSaveForm">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Delete Confirm -->
+  <view class="overlay {{showDeleteConfirm ? 'show' : ''}}" catchtap="onCancelDelete">
+    <view class="confirm-modal" catchtap="onStopPropagation">
+      <text class="confirm-title">确认删除</text>
+      <text class="confirm-msg">删除后将无法恢复，确定要删除该学生吗？</text>
+      <view class="form-btns">
+        <view class="btn-cancel" bindtap="onCancelDelete">取消</view>
+        <view class="btn-delete" bindtap="onConfirmDelete">删除</view>
+      </view>
+    </view>
+  </view>
+</view>
